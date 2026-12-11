@@ -16,13 +16,14 @@
  */
 
 #include "BinarySearchTree.hpp"
-#include <cassert>  //assert
-#include <utility>  //pair
+#include <cassert> //assert
+#include <utility> //pair
 
 template <typename Key_type, typename Value_type,
-          typename Key_compare=std::less<Key_type> // default argument
-         >
-class Map {
+          typename Key_compare = std::less<Key_type> // default argument
+          >
+class Map
+{
 
 private:
   // Type alias for an element, the combination of a key and mapped
@@ -31,11 +32,16 @@ private:
   using Pair_type = std::pair<Key_type, Value_type>;
 
   // A custom comparator
-  class PairComp {
+  class PairComp
+  {
+  public:
+    bool operator()(const Pair_type &a, const Pair_type &b) const
+    {
+      return Key_compare{}(a.first, b.first);
+    }
   };
 
 public:
-
   // OVERVIEW: Maps are associative containers that store elements
   // formed by a combination of a key value and a mapped value,
   // following a specific order.
@@ -59,13 +65,18 @@ public:
   // you should omit them. A user of the class must be able to create,
   // copy, assign, and destroy Maps.
 
-
   // EFFECTS : Returns whether this Map is empty.
-  bool empty() const;
+  bool empty() const
+  {
+    return m.empty();
+  };
 
   // EFFECTS : Returns the number of elements in this Map.
   // NOTE : size_t is an integral type from the STL
-  size_t size() const;
+  size_t size() const
+  {
+    return static_cast<size_t>(m.size());
+  };
 
   // EFFECTS : Searches this Map for an element with a key equivalent
   //           to k and returns an Iterator to the associated value if found,
@@ -74,7 +85,13 @@ public:
   // HINT: Since Map is implemented using a BinarySearchTree that stores
   //       (key, value) pairs, you'll need to construct a dummy value
   //       using "Value_type()".
-  Iterator find(const Key_type& k) const;
+  Iterator find(const Key_type &k) const
+  {
+    Value_type v{};
+    Pair_type p(k, v);
+    auto ret = m.find(p);
+    return ret;
+  };
 
   // MODIFIES: this
   // EFFECTS : Returns a reference to the mapped value for the given
@@ -92,7 +109,18 @@ public:
   //           that element. This ensures the proper value-initialization is done.
   //
   // HINT: http://www.cplusplus.com/reference/map/map/operator[]/
-  Value_type& operator[](const Key_type& k);
+  Value_type &operator[](const Key_type &k)
+  {
+    auto ret = find(k);
+    if (ret != end())
+    {
+      return ret->second;
+    }
+    else
+    {
+      return m.insert({k, Value_type()})->second;
+    }
+  };
 
   // MODIFIES: this
   // EFFECTS : Inserts the given element into this Map if the given key
@@ -102,16 +130,34 @@ public:
   //           false. Otherwise, inserts the given element and returns
   //           an iterator to the newly inserted element, along with
   //           the value true.
-  std::pair<Iterator, bool> insert(const Pair_type &val);
+  std::pair<Iterator, bool> insert(const Pair_type &val)
+  {
+    auto ret = find(val.first);
+    if (ret != end())
+    {
+      return {ret, false};
+    }
+    else
+    {
+      return {m.insert(val), true};
+    }
+  };
 
   // EFFECTS : Returns an iterator to the first key-value pair in this Map.
-  Iterator begin() const;
+  Iterator begin() const
+  {
+    return m.begin();
+  };
 
   // EFFECTS : Returns an iterator to "past-the-end".
-  Iterator end() const;
+  Iterator end() const
+  {
+    return m.end();
+  };
 
 private:
   // Add a BinarySearchTree private member HERE.
+  BinarySearchTree<Pair_type, PairComp> m;
 };
 
 // You may implement member functions below using an "out-of-line" definition
